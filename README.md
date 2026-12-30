@@ -45,10 +45,11 @@ The original MVPs were browser based. Assignment 02 adds a score API and Postgre
 
 ## Assignment 02: Docker Compose
 
-The Compose stack runs three services:
+The Compose stack runs four services:
 
 - **web:** Nginx serves the heatmap and mini games on `http://localhost:8080` and proxies `/api/` requests.
 - **api:** Node.js validates game scores and serves the leaderboard.
+- **market-worker:** Node.js polls Binance ticker prices and stores the latest values in PostgreSQL.
 - **db:** PostgreSQL stores scores in the named `postgres_data` volume.
 
 Start the stack from the project root:
@@ -70,6 +71,10 @@ The local Compose defaults are for coursework only. Set `POSTGRES_USER`, `POSTGR
 ### GitHub Actions pipeline
 
 `.github/workflows/docker-pipeline.yml` validates the Compose file and builds the web and API images on pull requests and pushes. Pushes to `main` and version tags also publish both images to GitHub Container Registry (GHCR) with the repository's `GITHUB_TOKEN`.
+
+## Assignment 03: Kubernetes
+
+The Kubernetes manifests define separate web, games, API, and market-worker Deployments, plus PostgreSQL as a StatefulSet with persistent storage. They also include Services, ConfigMaps, a Secret setup command, probes, resource requests and limits, an Ingress, and an API HPA. See [k8s/README.md](k8s/README.md) for cluster setup, apply, rollout, and evidence commands.
 
 ## Assignment 01 evidence
 

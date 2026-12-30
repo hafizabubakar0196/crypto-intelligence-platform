@@ -11,6 +11,7 @@ services:
     restart: unless-stopped
 
   api:
+    image: crypto-intelligence-platform-api:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -30,6 +31,36 @@ services:
         - node
         - -e
         - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+  market-worker:
+    image: crypto-intelligence-platform-api:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["node", "worker.js"]
+    environment:
+      PORT: 3000
+      WORKER_HEALTH_PORT: 3001
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-crypto_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-compose_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-crypto_scores}
+      MARKET_POLL_INTERVAL_MS: 60000
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
       interval: 10s
       timeout: 4s
       retries: 6

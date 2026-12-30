@@ -8,3 +8,9 @@ CREATE TABLE IF NOT EXISTS game_scores (
 
 CREATE INDEX IF NOT EXISTS game_scores_leaderboard_idx
     ON game_scores (game, score DESC, created_at ASC);
+
+CREATE TABLE IF NOT EXISTS market_prices (
+    symbol VARCHAR(20) PRIMARY KEY,
+    price NUMERIC(24, 10) NOT NULL,
+    observed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

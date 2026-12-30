@@ -61,6 +61,15 @@ const server = http.createServer(async (request, response) => {
       return sendJson(response, 200, { game, scores: result.rows });
     }
 
+    if (request.method === "GET" && url.pathname === "/api/markets") {
+      const result = await pool.query(
+        `SELECT symbol, price::text AS price, observed_at AS "observedAt"
+           FROM market_prices
+          ORDER BY symbol`,
+      );
+      return sendJson(response, 200, { prices: result.rows });
+    }
+
     if (request.method === "POST" && url.pathname === "/api/scores") {
       const body = await readJson(request);
       const playerName = typeof body.playerName === "string" ? body.playerName.trim() : "";

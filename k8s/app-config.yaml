@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crypto-app-config
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  POSTGRES_USER: crypto_app
+  POSTGRES_DB: crypto_scores
+  PORT: "3000"
+  WORKER_HEALTH_PORT: "3001"
+  MARKET_POLL_INTERVAL_MS: "60000"
+  BINANCE_API_BASE: https://api.binance.com/api/v3
