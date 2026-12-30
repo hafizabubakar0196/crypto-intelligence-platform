@@ -41,7 +41,35 @@ git push -u origin feature/readme
 
 ## Next semester project steps
 
-The current MVPs are browser based. Backend APIs, persistent storage, Docker Compose, and Kubernetes can be introduced in later assignment stages as the project grows.
+The original MVPs were browser based. Assignment 02 adds a score API and PostgreSQL persistence; Kubernetes can be introduced in the next assignment stage.
+
+## Assignment 02: Docker Compose
+
+The Compose stack runs three services:
+
+- **web:** Nginx serves the heatmap and mini games on `http://localhost:8080` and proxies `/api/` requests.
+- **api:** Node.js validates game scores and serves the leaderboard.
+- **db:** PostgreSQL stores scores in the named `postgres_data` volume.
+
+Start the stack from the project root:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8080`. To stop the services, run `docker compose down`. To remove the saved database volume too, run `docker compose down -v`.
+
+The local Compose defaults are for coursework only. Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in a local `.env` file for a private local configuration; `.env` is ignored by Git.
+
+### Score API
+
+- `GET /api/health` checks that the API can query PostgreSQL.
+- `GET /api/leaderboard?game=coin-catcher` returns the top 10 scores. `crypto-memory` is also supported.
+- `POST /api/scores` accepts JSON with `playerName`, `game`, and integer `score` fields.
+
+### GitHub Actions pipeline
+
+`.github/workflows/docker-pipeline.yml` validates the Compose file and builds the web and API images on pull requests and pushes. Pushes to `main` and version tags also publish both images to GitHub Container Registry (GHCR) with the repository's `GITHUB_TOKEN`.
 
 ## Assignment 01 evidence
 
