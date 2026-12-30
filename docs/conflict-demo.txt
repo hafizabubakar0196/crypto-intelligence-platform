@@ -1,1 +1,1 @@
-BASE
+Resolved: changes from branches A and B were reviewed.
