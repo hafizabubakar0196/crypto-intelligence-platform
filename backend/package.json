@@ -1,0 +1,16 @@
+{
+  "name": "crypto-game-score-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Score and leaderboard API for the Crypto Intelligence & Games semester project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}
