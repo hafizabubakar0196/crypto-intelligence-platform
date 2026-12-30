@@ -42,3 +42,7 @@ git push -u origin feature/readme
 ## Next semester project steps
 
 The current MVPs are browser based. Backend APIs, persistent storage, Docker Compose, and Kubernetes can be introduced in later assignment stages as the project grows.
+
+## Assignment 01 evidence
+
+The repository uses a main branch, feature branches, commits, pull requests, and a GitHub Actions workflow. The workflow checks all HTML files in rontend/ on pushes and pull requests targeting main.
