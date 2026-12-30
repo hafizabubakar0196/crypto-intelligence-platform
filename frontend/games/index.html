@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Mini Games MVP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef2ff;font:16px Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px}h1{margin:0 0 8px}.sub{color:#9aa7c4;margin-bottom:22px}.tabs{display:flex;gap:10px;margin-bottom:18px}.tab,button{border:0;border-radius:10px;padding:11px 16px;background:#5b5cf0;color:white;font-weight:bold;cursor:pointer}.tab{background:#18213a}.tab.active{background:#5b5cf0}.game{display:none}.game.active{display:block}.panel{background:#11182b;border:1px solid #283552;border-radius:18px;padding:20px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}.stat{background:#18213a;padding:11px 18px;border-radius:10px;min-width:105px}.stat small{display:block;color:#91a0c0}.stat b{font-size:22px}#catchArea{height:500px;position:relative;overflow:hidden;border-radius:15px;background:#080e1e;border:1px solid #2b3958}.coin{position:absolute;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;cursor:pointer;user-select:none}.good{background:#f2b94b;color:#251900}.bad{background:#e65f6d;color:#fff}.msg{min-height:25px;margin:10px 0;font-weight:bold}.hint{color:#94a1bd;margin-top:10px}#memoryGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:650px;margin:auto}.card{height:110px;background:#1a2440;border:1px solid #33415f;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer}.card.hidden{font-size:0}.card.hidden:after{content:"?";font-size:30px;color:#8995b2}.card.matched{background:#244333;border-color:#4fc58d;cursor:default}@media(max-width:600px){#memoryGrid{grid-template-columns:repeat(3,1fr)}.card{height:85px}.coin{width:50px;height:50px}}
+</style></head>
+<body><div class="wrap">
+<h1>🎮 Crypto Mini Games</h1><div class="sub">Take a fun break from the trading dashboard.</div>
+<div class="tabs"><button class="tab active" onclick="show('catch',this)">🪙 Coin Catcher</button><button class="tab" onclick="show('memory',this)">🧠 Crypto Memory</button></div>
+
+<section id="catch" class="game active"><div class="panel">
+<div class="stats"><div class="stat"><small>Score</small><b id="score">0</b></div><div class="stat"><small>Time</small><b id="time">30</b></div><div class="stat"><small>Level</small><b id="level">1</b></div></div>
+<button onclick="startCatch()">Start / Restart</button><div id="catchArea"></div><div id="catchMsg" class="msg"></div>
+<div class="hint">Catch 🟡 BTC, ETH, SOL and other good coins. Avoid 🔴 wrong objects. Good +10, wrong −5.</div>
+</div></section>
+
+<section id="memory" class="game"><div class="panel">
+<div class="stats"><div class="stat"><small>Moves</small><b id="moves">0</b></div><div class="stat"><small>Level</small><b id="mlevel">1</b></div><div class="stat"><small>Pairs</small><b id="pairs">0</b></div></div>
+<button onclick="newMemory()">New Game</button><div id="memoryMsg" class="msg">Memorize the cards for 3 seconds.</div><div id="memoryGrid"></div>
+</div></section></div>
+
+<script>
+let timer,spawner,running=false,score=0,time=30,level=1;
+const good=["₿ BTC","Ξ ETH","◎ SOL","◉ XRP"],bad=["⚠","💣","❌"];
+function update(){score=Math.max(0,score);document.querySelector("#score").textContent=score;document.querySelector("#time").textContent=time;document.querySelector("#level").textContent=level}
+function startCatch(){clearInterval(timer);clearInterval(spawner);document.querySelectorAll(".coin").forEach(x=>x.remove());score=0;time=30;level=1;running=true;update();document.querySelector("#catchMsg").textContent="Go!";spawn();spawner=setInterval(spawn,850);timer=setInterval(()=>{time--;level=Math.min(5,1+Math.floor((30-time)/8));update();if(time<=0)endCatch()},1000)}
+function spawn(){if(!running)return;let e=document.createElement("div"),ok=Math.random()<.78;e.className="coin "+(ok?"good":"bad");e.textContent=ok?good[Math.floor(Math.random()*good.length)]:bad[Math.floor(Math.random()*bad.length)];let a=document.querySelector("#catchArea");e.style.left=Math.random()*(a.clientWidth-65)+"px";e.style.top="-65px";a.appendChild(e);let y=-65,s=2+level*.5+Math.random();let f=setInterval(()=>{if(!e.isConnected){clearInterval(f);return}y+=s;e.style.top=y+"px";if(y>a.clientHeight){e.remove();clearInterval(f)}},16);e.onclick=()=>{if(!running)return;score+=ok?10:-5;update();e.remove();clearInterval(f)}}
+function endCatch(){running=false;clearInterval(timer);clearInterval(spawner);document.querySelectorAll(".coin").forEach(x=>x.remove());document.querySelector("#catchMsg").textContent="⏱️ Final score: "+score}
+function show(id,b){document.querySelectorAll(".game").forEach(x=>x.classList.remove("active"));document.querySelector("#"+id).classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active")}
+
+let mlevel=1,moves=0,matched=0,first=null,locked=false;
+function newMemory(){moves=0;matched=0;first=null;locked=true;let n=Math.min(6,3+mlevel-1),syms=["₿","Ξ","◎","◉","🔗","🪙"].slice(0,n),cards=[...syms,...syms].sort(()=>Math.random()-.5),g=document.querySelector("#memoryGrid");g.innerHTML="";cards.forEach(s=>{let c=document.createElement("div");c.className="card";c.textContent=s;c.dataset.s=s;g.appendChild(c)});document.querySelector("#moves").textContent=0;document.querySelector("#pairs").textContent=0;document.querySelector("#mlevel").textContent=mlevel;document.querySelector("#memoryMsg").textContent="Memorize! Cards hide in 3 seconds.";setTimeout(()=>{document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));locked=false;document.querySelector("#memoryMsg").textContent="Find matching pairs!"},3000)}
+document.querySelector("#memoryGrid").onclick=e=>{let c=e.target.closest(".card");if(!c||locked||c.classList.contains("matched")||c===first)return;c.classList.remove("hidden");if(!first){first=c;return}moves++;document.querySelector("#moves").textContent=moves;let second=c;if(first.dataset.s===second.dataset.s){first.classList.add("matched");second.classList.add("matched");matched++;document.querySelector("#pairs").textContent=matched;first=null;if(matched===Math.min(6,3+mlevel-1)){document.querySelector("#memoryMsg").textContent="🎉 Level complete!";mlevel=Math.min(6,mlevel+1);setTimeout(newMemory,900)}}else{locked=true;setTimeout(()=>{first.classList.add("hidden");second.classList.add("hidden");first=null;locked=false},650)}}
+newMemory();
+</script></body></html>

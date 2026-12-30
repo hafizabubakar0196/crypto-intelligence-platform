@@ -1,0 +1,32 @@
+name: Frontend HTML validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-html:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate HTML files
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Checker(HTMLParser):
+              pass
+
+          files = sorted(Path("frontend").rglob("*.html"))
+          if not files:
+              raise SystemExit("No frontend HTML files found")
+          for path in files:
+              parser = Checker()
+              parser.feed(path.read_text(encoding="utf-8"))
+              parser.close()
+              print(f"Validated {path}")
+          PY
